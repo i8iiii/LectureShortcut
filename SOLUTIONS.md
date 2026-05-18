@@ -1,6 +1,6 @@
 # Lời Giải Tham Khảo Các Bài Tập C++
 
-Tài liệu này chứa lời giải chi tiết cho 25 bài tập C++ từ các file giảng dạy. Mỗi lời giải đều có comment, Input/Output minh họa, và có thể chạy được trực tiếp.
+Tài liệu này chứa lời giải chi tiết cho 30 bài tập C++ từ các file giảng dạy. Mỗi lời giải đều có comment, Input/Output minh họa, và có thể chạy được trực tiếp.
 
 ---
 
@@ -1451,9 +1451,431 @@ Found at index 4
 
 ---
 
+## PHẦN 6: Structures (5 bài)
+
+### Bài 6.1: `Student` cơ bản với member function
+
+**Yêu cầu:** Viết `struct Student` có `id`, `fullName`, `gpa`, cùng các hàm `input()`, `output()`, `rank()`.
+
+```cpp
+#include <iostream>
+#include <iomanip>
+#include <string>
+using namespace std;
+
+struct Student {
+    string id;
+    string fullName;
+    double gpa;
+
+    void input() {
+        cout << "Ma SV: ";
+        getline(cin, id);
+        cout << "Ho ten: ";
+        getline(cin, fullName);
+        cout << "GPA: ";
+        cin >> gpa;
+        cin.ignore();
+    }
+
+    string rank() const {
+        if (gpa >= 8.5) return "Gioi";
+        if (gpa >= 7.0) return "Kha";
+        if (gpa >= 5.5) return "Trung binh";
+        return "Yeu";
+    }
+
+    void output() const {
+        cout << left << setw(10) << id
+             << left << setw(25) << fullName
+             << fixed << setprecision(2) << setw(8) << gpa
+             << rank() << '\n';
+    }
+};
+
+int main() {
+    int n;
+    cout << "Nhap so sinh vien: ";
+    cin >> n;
+    cin.ignore();
+
+    Student a[100];
+    for (int i = 0; i < n; i++) {
+        cout << "\nSinh vien " << i + 1 << ":\n";
+        a[i].input();
+    }
+
+    cout << "\nDanh sach sinh vien:\n";
+    cout << left << setw(10) << "MaSV"
+         << left << setw(25) << "HoTen"
+         << setw(8) << "GPA"
+         << "XepLoai\n";
+    for (int i = 0; i < n; i++) {
+        a[i].output();
+    }
+
+    return 0;
+}
+```
+
+**Input/Output:**
+```
+Nhap so sinh vien: 2
+
+Sinh vien 1:
+Ma SV: SV01
+Ho ten: Nguyen Van A
+GPA: 8.7
+
+Sinh vien 2:
+Ma SV: SV02
+Ho ten: Tran Thi B
+GPA: 6.8
+
+Danh sach sinh vien:
+MaSV      HoTen                    GPA     XepLoai
+SV01      Nguyen Van A             8.70    Gioi
+SV02      Tran Thi B               6.80    Trung binh
+```
+
+---
+
+### Bài 6.2: `Fraction` với rút gọn và cộng
+
+**Yêu cầu:** Viết `struct Fraction` có `input()`, `output()`, `reduce()`, `add()`.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+struct Fraction {
+    int num; // tử số
+    int den; // mẫu số
+
+    void input() {
+        cout << "Nhap tu so: ";
+        cin >> num;
+        cout << "Nhap mau so: ";
+        cin >> den;
+    }
+
+    int gcd(int a, int b) const {
+        if (a < 0) a = -a;
+        if (b < 0) b = -b;
+        while (b != 0) {
+            int r = a % b;
+            a = b;
+            b = r;
+        }
+        return a == 0 ? 1 : a;
+    }
+
+    void reduce() {
+        if (den < 0) { // chuẩn hóa dấu
+            den = -den;
+            num = -num;
+        }
+        int g = gcd(num, den);
+        num /= g;
+        den /= g;
+    }
+
+    Fraction add(const Fraction& other) const {
+        Fraction res;
+        res.num = num * other.den + other.num * den;
+        res.den = den * other.den;
+        res.reduce();
+        return res;
+    }
+
+    void output() const {
+        cout << num << '/' << den;
+    }
+};
+
+int main() {
+    Fraction a, b;
+    cout << "Phan so thu nhat:\n";
+    a.input();
+    cout << "Phan so thu hai:\n";
+    b.input();
+
+    if (a.den == 0 || b.den == 0) {
+        cout << "Mau so phai khac 0\n";
+        return 0;
+    }
+
+    a.reduce();
+    b.reduce();
+    Fraction c = a.add(b);
+
+    cout << "A = ";
+    a.output();
+    cout << "\nB = ";
+    b.output();
+    cout << "\nA + B = ";
+    c.output();
+    cout << '\n';
+
+    return 0;
+}
+```
+
+**Input/Output:**
+```
+Phan so thu nhat:
+Nhap tu so: 2
+Nhap mau so: 4
+Phan so thu hai:
+Nhap tu so: 3
+Nhap mau so: 6
+A = 1/2
+B = 1/2
+A + B = 1/1
+```
+
+---
+
+### Bài 6.3: `Point2D` và khoảng cách 2 điểm
+
+**Yêu cầu:** Viết `struct Point2D` có `input()`, `output()`, `distanceTo()`.
+
+```cpp
+#include <iostream>
+#include <cmath>
+#include <iomanip>
+using namespace std;
+
+struct Point2D {
+    double x;
+    double y;
+
+    void input() {
+        cout << "Nhap x: ";
+        cin >> x;
+        cout << "Nhap y: ";
+        cin >> y;
+    }
+
+    void output() const {
+        cout << '(' << x << ", " << y << ')';
+    }
+
+    double distanceTo(const Point2D& other) const {
+        double dx = x - other.x;
+        double dy = y - other.y;
+        return sqrt(dx * dx + dy * dy);
+    }
+};
+
+int main() {
+    Point2D a, b;
+    cout << "Diem A:\n";
+    a.input();
+    cout << "Diem B:\n";
+    b.input();
+
+    cout << "A = ";
+    a.output();
+    cout << "\nB = ";
+    b.output();
+    cout << "\nKhoang cach AB = "
+         << fixed << setprecision(3) << a.distanceTo(b) << '\n';
+    return 0;
+}
+```
+
+**Input/Output:**
+```
+Diem A:
+Nhap x: 1
+Nhap y: 2
+Diem B:
+Nhap x: 4
+Nhap y: 6
+A = (1, 2)
+B = (4, 6)
+Khoang cach AB = 5.000
+```
+
+---
+
+### Bài 6.4: `Date` hợp lệ và ngày kế tiếp
+
+**Yêu cầu:** Viết `struct Date` có `isLeapYear()`, `isValid()`, `nextDay()`.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+struct Date {
+    int day, month, year;
+
+    bool isLeapYear() const {
+        return (year % 400 == 0) || (year % 4 == 0 && year % 100 != 0);
+    }
+
+    int daysInMonth() const {
+        if (month == 2) return isLeapYear() ? 29 : 28;
+        if (month == 4 || month == 6 || month == 9 || month == 11) return 30;
+        return 31;
+    }
+
+    bool isValid() const {
+        if (year < 1) return false;
+        if (month < 1 || month > 12) return false;
+        if (day < 1 || day > daysInMonth()) return false;
+        return true;
+    }
+
+    Date nextDay() const {
+        Date d = *this;
+        d.day++;
+        if (d.day > d.daysInMonth()) {
+            d.day = 1;
+            d.month++;
+            if (d.month > 12) {
+                d.month = 1;
+                d.year++;
+            }
+        }
+        return d;
+    }
+
+    void print() const {
+        cout << day << '/' << month << '/' << year;
+    }
+};
+
+int main() {
+    Date d;
+    cout << "Nhap ngay thang nam (dd mm yyyy): ";
+    cin >> d.day >> d.month >> d.year;
+
+    if (!d.isValid()) {
+        cout << "Ngay khong hop le\n";
+        return 0;
+    }
+
+    Date tomorrow = d.nextDay();
+    cout << "Ngay hom nay: ";
+    d.print();
+    cout << "\nNgay hom sau: ";
+    tomorrow.print();
+    cout << '\n';
+    return 0;
+}
+```
+
+**Input/Output:**
+```
+Nhap ngay thang nam (dd mm yyyy): 28 2 2024
+Ngay hom nay: 28/2/2024
+Ngay hom sau: 29/2/2024
+
+---
+Nhap ngay thang nam (dd mm yyyy): 31 11 2026
+Ngay khong hop le
+```
+
+---
+
+### Bài 6.5: Quản lý nhân viên bằng mảng `struct`
+
+**Yêu cầu:** Viết `struct Employee` có `totalIncome()`, tìm nhân viên thu nhập cao nhất và tổng quỹ lương.
+
+```cpp
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+struct Employee {
+    string code;
+    string name;
+    double baseSalary;
+    double bonus;
+
+    void input() {
+        cout << "Ma NV: ";
+        getline(cin, code);
+        cout << "Ten NV: ";
+        getline(cin, name);
+        cout << "Luong co ban: ";
+        cin >> baseSalary;
+        cout << "Thuong: ";
+        cin >> bonus;
+        cin.ignore();
+    }
+
+    double totalIncome() const {
+        return baseSalary + bonus;
+    }
+};
+
+int main() {
+    int n;
+    cout << "Nhap so nhan vien: ";
+    cin >> n;
+    cin.ignore();
+
+    Employee a[100];
+    for (int i = 0; i < n; i++) {
+        cout << "\nNhan vien " << i + 1 << ":\n";
+        a[i].input();
+    }
+
+    int best = 0;
+    double payroll = 0;
+    for (int i = 0; i < n; i++) {
+        payroll += a[i].totalIncome();
+        if (a[i].totalIncome() > a[best].totalIncome()) {
+            best = i;
+        }
+    }
+
+    cout << "\nNhan vien thu nhap cao nhat:\n";
+    cout << a[best].code << " - " << a[best].name
+         << " - " << fixed << setprecision(2)
+         << a[best].totalIncome() << '\n';
+
+    cout << "Tong quy luong: " << fixed << setprecision(2) << payroll << '\n';
+    return 0;
+}
+```
+
+**Input/Output:**
+```
+Nhap so nhan vien: 3
+
+Nhan vien 1:
+Ma NV: E01
+Ten NV: Nguyen Van A
+Luong co ban: 1200
+Thuong: 300
+
+Nhan vien 2:
+Ma NV: E02
+Ten NV: Tran Thi B
+Luong co ban: 1500
+Thuong: 100
+
+Nhan vien 3:
+Ma NV: E03
+Ten NV: Le Van C
+Luong co ban: 1000
+Thuong: 600
+
+Nhan vien thu nhap cao nhat:
+E02 - Tran Thi B - 1600.00
+Tong quy luong: 4700.00
+```
+
+---
+
 ## Kết Luận
 
-Tài liệu này chứa 25 lời giải C++ đầy đủ và có thể chạy được. Mỗi lời giải bao gồm:
+Tài liệu này chứa 30 lời giải C++ đầy đủ và có thể chạy được. Mỗi lời giải bao gồm:
 - **Comment chi tiết** giải thích các bước chính
 - **Input/Output minh họa** để dễ hình dung
 - **Cấu trúc rõ ràng** dễ theo dõi
